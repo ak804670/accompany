@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -26,7 +26,7 @@ const tips = [
 
 export function PhotoScreen({ navigation }: Props) {
   const { profile, setProfile } = useProfile();
-  const photos = profile?.media ?? [];
+  const photos = useMemo(() => profile?.media ?? [], [profile?.media]);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [index, setIndex] = useState(0);
   const [frameWidth, setFrameWidth] = useState(0);

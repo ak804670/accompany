@@ -235,7 +235,7 @@ export class ProfileService {
       throw new ProfileError('PROFILE_INCOMPLETE', 400, 'Add at least one rate before continuing.');
     }
     if (!isComplete(current)) {
-      throw new ProfileError('PROFILE_INCOMPLETE', 400, 'Add your name, date of birth, and a profile photo first.');
+      throw new ProfileError('PROFILE_INCOMPLETE', 400, 'Add your name and date of birth first.');
     }
     const saved = await this.repository.saveProfile(userId, { profileStatus: 'active', step: 'complete' });
     return withComplete(saved);

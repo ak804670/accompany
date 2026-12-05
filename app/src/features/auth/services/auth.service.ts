@@ -107,9 +107,16 @@ export const authService = {
         accessToken: result.session.accessToken,
         refreshToken: result.session.refreshToken,
       };
-    } catch {
-      await secureStorage.clearTokens();
-      return null;
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        await secureStorage.clearTokens();
+        return null;
+      }
+      // Network and server failures do not invalidate the saved session. Let
+      // the caller keep the user in a recoverable state and retry later.
+      throw caught instanceof ApiError
+        ? caught
+        : new ApiError('Unable to verify your session right now.', 0, null);
     }
   },
 

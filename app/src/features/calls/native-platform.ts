@@ -28,6 +28,7 @@ async function allowNotifications(): Promise<void> {
 function loadModule(): NativeModule | null {
   if (Platform.OS === 'web') return null;
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const loaded = require('accompany-calls') as { default?: NativeModule } & NativeModule;
     return loaded.default ?? loaded;
   } catch {

@@ -5,9 +5,13 @@ import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { registerGlobals } from '@livekit/react-native';
 
-registerGlobals();
-
 import { App } from '@/shell/App';
+
+try {
+  registerGlobals();
+} catch (error) {
+  console.warn('Failed to register LiveKit globals at startup:', error);
+}
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

@@ -23,6 +23,7 @@ async function requestPrivacyPermissions(): Promise<void> {
     }
   } else {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const native = require('accompany-calls') as { default?: PermissionModule } & PermissionModule;
       await (native.default ?? native).requestPrivacyPermissions();
     } catch {

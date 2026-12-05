@@ -18,7 +18,7 @@ type SyncDatabase = {
 };
 
 function memoryDatabase(): AppDatabase {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const sqlite = require('node:sqlite') as { DatabaseSync: new (path: string) => SyncDatabase };
   const db = new sqlite.DatabaseSync(':memory:');
   return {

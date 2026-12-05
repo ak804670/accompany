@@ -4,9 +4,9 @@ require('react-native-gesture-handler/jestSetup');
 
 jest.mock('lucide-react-native', () => {
   // Jest mock factories run before ESM imports are available.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const React = require('react') as typeof import('react');
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const { View } = require('react-native') as typeof import('react-native');
 
   return new Proxy(
@@ -27,7 +27,7 @@ jest.mock('lucide-react-native', () => {
 
 jest.mock('nativewind', () => {
   // Jest mock factories run before ESM imports are available.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const React = require('react') as typeof import('react');
 
   const state: {
@@ -69,7 +69,7 @@ jest.mock('nativewind', () => {
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
   // Jest mock factories run before ESM imports are available.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const React = require('react') as typeof import('react');
   const initialMetrics = {
     insets: { top: 0, right: 0, bottom: 0, left: 0 },
@@ -149,9 +149,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 jest.mock('react-native-reanimated', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const React = require('react') as typeof import('react');
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const RN = require('react-native') as typeof import('react-native');
 
   return {

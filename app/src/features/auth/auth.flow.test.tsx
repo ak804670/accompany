@@ -47,6 +47,7 @@ const verifyOtp = authService.verifyOtp as jest.MockedFunction<typeof authServic
 const currentSession = authService.currentSession as jest.MockedFunction<typeof authService.currentSession>;
 const logout = authService.logout as jest.MockedFunction<typeof authService.logout>;
 const getItemAsync = SecureStore.getItemAsync as jest.MockedFunction<typeof SecureStore.getItemAsync>;
+const deleteItemAsync = SecureStore.deleteItemAsync as jest.MockedFunction<typeof SecureStore.deleteItemAsync>;
 
 function renderApp() {
   return render(
@@ -68,6 +69,8 @@ describe('authentication flow', () => {
   beforeEach(() => {
     getItemAsync.mockReset();
     getItemAsync.mockResolvedValue(null);
+    deleteItemAsync.mockReset();
+    deleteItemAsync.mockResolvedValue(undefined);
     requestOtp.mockReset();
     verifyOtp.mockReset();
     currentSession.mockReset();
@@ -106,6 +109,41 @@ describe('authentication flow', () => {
     resolveSession({ user: { id: 'user-1' } });
 
     expect(await screen.findByTestId('authenticated-home')).toBeOnTheScreen();
+  });
+
+  it('keeps saved credentials and offers retry when startup validation is offline', async () => {
+    getItemAsync.mockImplementation(async (key) => {
+      if (key === 'auth.accessToken' || key === 'auth.refreshToken') return 'stored';
+      return null;
+    });
+    currentSession.mockRejectedValue(new TypeError('Network request failed'));
+
+    await renderApp();
+
+    expect(await screen.findByTestId('session-unavailable')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    expect(deleteItemAsync).not.toHaveBeenCalled();
+
+    currentSession.mockResolvedValue({ user: { id: 'user-1' } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByTestId('authenticated-home')).toBeOnTheScreen();
+    expect(currentSession).toHaveBeenCalledTimes(2);
+    expect(deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('clears saved credentials when the server confirms the session is invalid', async () => {
+    getItemAsync.mockImplementation(async (key) => {
+      if (key === 'auth.accessToken' || key === 'auth.refreshToken') return 'stored';
+      return null;
+    });
+    currentSession.mockRejectedValue(new ApiError('Unauthorized', 401, null));
+
+    await renderApp();
+
+    expect(await screen.findByRole('button', { name: 'Continue with Phone' })).toBeOnTheScreen();
+    expect(deleteItemAsync).toHaveBeenCalled();
+    expect(screen.queryByTestId('session-unavailable')).toBeNull();
   });
 
   it('validates the phone login form and requests an OTP', async () => {

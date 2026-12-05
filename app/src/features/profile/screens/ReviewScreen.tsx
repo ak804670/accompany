@@ -123,7 +123,7 @@ export function ReviewScreen({ navigation }: Props) {
             onPress={() => void complete()}
             accessibilityLabel="Complete profile"
           >
-            Let's Go! 🚀
+            {"Let's Go! 🚀"}
           </AppButton>
         </View>
       }
@@ -139,13 +139,13 @@ export function ReviewScreen({ navigation }: Props) {
         {/* Title & Subtitle */}
         <View className="items-center gap-xs px-sm">
           <AppText variant="h1" className="font-bold text-center text-foreground">
-            You're Almost In 🚀
+            {"You're Almost In 🚀"}
           </AppText>
           <AppText
             variant="bodyM"
             className="text-center text-foreground/80 leading-relaxed font-medium"
           >
-            Before you start matching, let's run a quick vibe check on the community rules:
+            {"Before you start matching, let's run a quick vibe check on the community rules:"}
           </AppText>
         </View>
 

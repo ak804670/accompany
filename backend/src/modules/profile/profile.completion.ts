@@ -3,7 +3,7 @@ import type { OnboardingStep, ProfileRecord } from './profile.types.js';
 const order: OnboardingStep[] = ['intent', 'role', 'certificate', 'basics', 'gender', 'location', 'photo', 'about', 'interests', 'preferences', 'rates', 'review', 'complete'];
 
 export function isComplete(profile: Pick<ProfileRecord, 'displayName' | 'dateOfBirth' | 'media'>): boolean {
-  return Boolean(profile.displayName && profile.dateOfBirth && profile.media.some((item) => item.isPrimary));
+  return Boolean(profile.displayName?.trim() && profile.dateOfBirth);
 }
 
 export function nextStep(current: OnboardingStep): OnboardingStep {

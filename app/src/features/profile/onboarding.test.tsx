@@ -1,5 +1,12 @@
 import { cleanup, render, screen, userEvent } from '@testing-library/react-native';
 
+import { wipeUserCache } from '@/database/session-cache';
+import { ProfileProvider } from '@/features/profile/ProfileProvider';
+import { profileService } from '@/features/profile/services/profile.service';
+import type { UserProfile } from '@/features/profile/types';
+import { RootNavigator } from '@/navigation';
+import { ThemeProvider } from '@/theme';
+
 jest.mock('@livekit/react-native', () => ({
   AudioSession: {
     startAudioSession: async () => undefined,
@@ -11,13 +18,6 @@ jest.mock('livekit-client', () => ({
   Room: class Room {},
   Track: {},
 }));
-
-import { wipeUserCache } from '@/database/session-cache';
-import { ProfileProvider } from '@/features/profile/ProfileProvider';
-import { profileService } from '@/features/profile/services/profile.service';
-import type { UserProfile } from '@/features/profile/types';
-import { RootNavigator } from '@/navigation';
-import { ThemeProvider } from '@/theme';
 
 jest.mock('@/features/auth', () => ({
   useSession: () => ({ isChecking: false, isAuthenticated: true, user: { id: 'user-1' } }),

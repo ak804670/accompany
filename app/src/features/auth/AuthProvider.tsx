@@ -5,6 +5,7 @@ import { configureApiAuth } from '@/services/api';
 import { notificationService } from '@/services/notifications/notification.service';
 import { socketService } from '@/services/realtime/socket';
 import { secureStorage } from '@/services/storage';
+import { ApiError } from '@/services/api/types';
 
 import { AuthContext, type AuthContextValue } from '@/features/auth/auth-context';
 import { authService, toAuthFailure } from '@/features/auth/services/auth.service';
@@ -14,6 +15,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>('checking');
   const [error, setError] = useState<AuthFailure | null>(null);
+
+  const restoreSession = useCallback(async (isCancelled: () => boolean = () => false) => {
+    setStatus('checking');
+    setError(null);
+
+    const accessToken = await secureStorage.getAccessToken();
+    const refreshToken = await secureStorage.getRefreshToken();
+
+    if (!accessToken && !refreshToken) {
+      if (!isCancelled()) setStatus('unauthenticated');
+      return;
+    }
+
+    try {
+      if (!accessToken) {
+        const refreshed = await authService.refresh();
+        if (!refreshed) {
+          await secureStorage.clearTokens();
+          if (!isCancelled()) {
+            setUser(null);
+            setStatus('unauthenticated');
+          }
+          return;
+        }
+      }
+
+      const session = await authService.currentSession();
+      if (!isCancelled()) {
+        setUser(session.user);
+        setStatus('authenticated');
+      }
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        await secureStorage.clearTokens();
+        if (!isCancelled()) {
+          setUser(null);
+          setStatus('unauthenticated');
+        }
+        return;
+      }
+
+      if (!isCancelled()) setStatus('sessionUnavailable');
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,45 +74,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
 
-    async function restore() {
-      const accessToken = await secureStorage.getAccessToken();
-      const refreshToken = await secureStorage.getRefreshToken();
-
-      if (!accessToken && !refreshToken) {
-        if (!cancelled) {
-          setStatus('unauthenticated');
-        }
-        return;
-      }
-
-      try {
-        if (!accessToken) {
-          const refreshed = await authService.refresh();
-          if (!refreshed) {
-            throw new Error('missing session');
-          }
-        }
-
-        const session = await authService.currentSession();
-        if (!cancelled) {
-          setUser(session.user);
-          setStatus('authenticated');
-        }
-      } catch {
-        await secureStorage.clearTokens();
-        if (!cancelled) {
-          setUser(null);
-          setStatus('unauthenticated');
-        }
-      }
-    }
-
-    void restore();
+    void restoreSession(() => cancelled);
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [restoreSession]);
 
   useEffect(() => {
     if (status === 'authenticated' && user?.id) {
@@ -134,8 +146,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       verifyOtp,
       logout,
       clearError,
+      retrySession: () => restoreSession(),
     }),
-    [user, status, error, requestOtp, verifyOtp, logout, clearError]
+    [user, status, error, requestOtp, verifyOtp, logout, clearError, restoreSession]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

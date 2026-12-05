@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
 import { AppButton } from '@/components/design-system/AppButton';
-import { AppText } from '@/components/design-system/AppText';
+import { IllustratedState } from '@/components/illustrations/IllustratedState';
 import { BrandLogo } from '@/components/design-system/BrandLogo';
 import { useSession } from '@/features/auth';
 import { OnboardingNavigator } from '@/features/profile/OnboardingNavigator';
@@ -85,6 +85,16 @@ export function RootNavigator() {
       <StatusBar style={resolvedScheme === 'dark' ? 'light' : 'dark'} />
       {session.isChecking ? (
         <SessionChecking />
+      ) : session.isUnavailable ? (
+        <View testID="session-unavailable" className="flex-1 items-center justify-center bg-background px-lg">
+          <IllustratedState
+            name="error-network"
+            title="Can't connect"
+            body="We couldn't verify your session. Check your connection and try again."
+          >
+            <AppButton className="mt-md" onPress={() => void session.retry()}>Try again</AppButton>
+          </IllustratedState>
+        </View>
       ) : session.isAuthenticated ? (
         <ProfileGate colors={colors} />
       ) : (

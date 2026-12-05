@@ -10,6 +10,7 @@ export type AuthContextValue = {
   verifyOtp: (channel: AuthChannel, destination: string, otp: string) => Promise<void>;
   logout: () => Promise<void>;
   clearError: () => void;
+  retrySession: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

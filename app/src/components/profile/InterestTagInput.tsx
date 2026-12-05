@@ -93,7 +93,10 @@ export function InterestTagInput({
 }: InterestTagInputProps) {
   const [hint, setHint] = useState<string | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
-  const selectedNames = new Set(selected.map((item) => item.name.toLowerCase()));
+  const selectedNames = useMemo(
+    () => new Set(selected.map((item) => item.name.toLowerCase())),
+    [selected]
+  );
   const trimmed = query.trim().toLowerCase();
   const isSearching = trimmed.length > 0;
 
@@ -229,7 +232,7 @@ export function InterestTagInput({
 
       {canAddCustom ? (
         <Pressable accessibilityRole="button" onPress={handleAddCustom} className="self-start py-xs">
-          <AppText variant="bodyS" tone="primary">+ Add "{query.trim()}"</AppText>
+          <AppText variant="bodyS" tone="primary">{`+ Add "${query.trim()}"`}</AppText>
         </Pressable>
       ) : null}
 

@@ -2,6 +2,7 @@ export type AuthChannel = 'phone' | 'email';
 
 export type AuthStatus =
   | 'checking'
+  | 'sessionUnavailable'
   | 'unauthenticated'
   | 'requestingOtp'
   | 'verifyingOtp'

@@ -314,7 +314,7 @@ export function ChatScreen({ conversationId, name, personId, online, onCall, hig
       active = false;
       clearInterval(timer);
     };
-  }, [conversationId, header.personId, phase]);
+  }, [conversationId, header.name, header.personId, phase, user?.id]);
 
   async function startCall(kind: 'audio' | 'video') {
     if (callRequestInFlight.current) return;

@@ -1,4 +1,6 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications/build/NotificationChannelManager.types';
+import { IosAuthorizationStatus } from 'expo-notifications/build/NotificationPermissions.types';
 import { Platform } from 'react-native';
 
 import { apiClient } from '@/services/api';
@@ -47,7 +49,7 @@ export const notificationService = {
       try {
         await Notifications.setNotificationChannelAsync('chat', {
           name: 'Chat Messages',
-          importance: Notifications.AndroidImportance.HIGH,
+          importance: AndroidImportance.HIGH,
           sound: 'default',
           vibrationPattern: [0, 250, 250, 250],
           enableLights: true,
@@ -56,7 +58,7 @@ export const notificationService = {
 
         await Notifications.setNotificationChannelAsync('default', {
           name: 'General',
-          importance: Notifications.AndroidImportance.DEFAULT,
+          importance: AndroidImportance.DEFAULT,
         });
       } catch (error) {
         reportError({ error });
@@ -71,7 +73,7 @@ export const notificationService = {
       await this.setupChannels();
 
       const settings = await Notifications.getPermissionsAsync();
-      let granted = settings.granted || settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+      let granted = settings.granted || settings.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 
       if (!granted) {
         const requested = await Notifications.requestPermissionsAsync({
@@ -81,7 +83,7 @@ export const notificationService = {
             allowSound: true,
           },
         });
-        granted = requested.granted || requested.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+        granted = requested.granted || requested.ios?.status === IosAuthorizationStatus.PROVISIONAL;
       }
 
       if (!granted) {
